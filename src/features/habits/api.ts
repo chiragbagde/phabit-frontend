@@ -1,31 +1,75 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import type { Habit, HabitCreateInput, HabitUpdateInput } from '../../types/habit'
+import {
+  getHabits,
+  createHabit as createHabitRequest,
+  updateHabit as updateHabitRequest,
+  deleteHabit as deleteHabitRequest,
+} from '../../services/apis.service'
+import type { AxiosError } from 'axios'
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 
-const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api'
+const toFetchError = (error: AxiosError): FetchBaseQueryError => ({
+  status: error.response?.status ?? 500,
+  data: error.response?.data ?? error.message,
+})
 
 export const habitsApi = createApi({
   reducerPath: 'habitsApi',
-  baseQuery: fetchBaseQuery({ baseUrl }),
+  baseQuery: fakeBaseQuery(),
   tagTypes: ['Habits'],
   endpoints: (builder) => ({
     habits: builder.query<Habit[], void>({
-      query: () => '/habits',
+      queryFn: async () => {
+        try {
+          return { data: await getHabits() }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
       providesTags: (result) =>
         result
           ? [...result.map(({ id }) => ({ type: 'Habits' as const, id })), { type: 'Habits', id: 'LIST' }]
           : [{ type: 'Habits', id: 'LIST' }],
     }),
     createHabit: builder.mutation<Habit, HabitCreateInput>({
-      query: (data) => ({ url: '/habits', method: 'POST', body: data }),
+      queryFn: async (data) => {
+        try {
+          return { data: await createHabitRequest(data) }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
       invalidatesTags: [{ type: 'Habits', id: 'LIST' }],
     }),
     updateHabit: builder.mutation<Habit, { id: string; data: HabitUpdateInput }>({
-      query: ({ id, data }) => ({ url: `/habits/${id}`, method: 'PATCH', body: data }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'Habits', id }],
+      queryFn: async ({ id, data }) => {
+        try {
+          return { data: await updateHabitRequest(id, data) }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
+      invalidatesTags: (result, error, { id }) => {
+        void result
+        void error
+        return [{ type: 'Habits', id }]
+      },
     }),
     deleteHabit: builder.mutation<void, string>({
-      query: (id) => ({ url: `/habits/${id}`, method: 'DELETE' }),
-      invalidatesTags: (result, error, id) => [{ type: 'Habits', id }, { type: 'Habits', id: 'LIST' }],
+      queryFn: async (id) => {
+        try {
+          await deleteHabitRequest(id)
+          return { data: undefined }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
+      invalidatesTags: (result, error, id) => {
+        void result
+        void error
+        return [{ type: 'Habits', id }, { type: 'Habits', id: 'LIST' }]
+      },
     }),
   }),
 })

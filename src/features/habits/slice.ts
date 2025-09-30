@@ -17,11 +17,14 @@ const slice = createSlice({
   name: 'habits',
   initialState,
   reducers: {
-    openModal: (state, action: PayloadAction<{ mode: 'create' | 'edit'; habit?: Habit }>) => ({
-      open: true,
-      mode: action.payload.mode,
-      habit: action.payload.habit,
-    }),
+    openModal: (state, action: PayloadAction<{ mode: 'create' | 'edit'; habit?: Habit }>) => {
+      void state
+      return {
+        open: true,
+        mode: action.payload.mode,
+        habit: action.payload.habit,
+      }
+    },
     closeModal: () => initialState,
   },
 })
