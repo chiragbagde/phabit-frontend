@@ -2,7 +2,7 @@ import axios from 'axios'
 import type { Habit, HabitCreateInput, HabitUpdateInput } from '../types/habit'
 
 const apiClient = axios.create({
-  baseURL: 'https://phabit-backend-3567.fly.dev/api',
+  baseURL: import.meta.env.VITE_API_URL ?? 'https://phabit-backend-3567.fly.dev/api',
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
 })
