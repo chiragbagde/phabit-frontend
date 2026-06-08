@@ -15,8 +15,12 @@ export const HabitList = () => {
     return <Typography>Loading habits...</Typography>
   }
 
-  if (isError || !data?.length) {
-    return <Typography>No habits yet</Typography>
+  if (isError) {
+    return <Typography color="error">Failed to load habits. Please try again.</Typography>
+  }
+
+  if (!data?.length) {
+    return <Typography color="text.secondary">No habits yet. Create your first one!</Typography>
   }
 
   const handleDelete = async (habit: Habit) => {
