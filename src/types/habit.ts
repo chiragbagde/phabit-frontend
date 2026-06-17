@@ -31,6 +31,29 @@ export type HabitCreateInput = {
 
 export type HabitUpdateInput = Partial<HabitCreateInput>
 
+export type HabitStats = {
+  habitId: string
+  totalCompletions: number
+  activeDays: number
+  currentStreak: number
+  longestStreak: number
+  lastCompletedAt: string | null
+}
+
+export type HabitsOverview = {
+  totalHabits: number
+  totalCompletions: number
+  completionsLast7Days: number
+  habitsCompletedToday: number
+}
+
+export type HabitCompletion = {
+  id: string
+  habitId: string
+  completedAt: string
+  note?: string | null
+}
+
 export type HabitFormState = {
   title: string
   description?: string
