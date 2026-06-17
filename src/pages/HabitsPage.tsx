@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Box, Typography } from '@mui/material'
 import { HabitToolbar } from '../components/HabitToolbar'
 import { HabitList } from '../components/HabitList'
+import { HabitOverview } from '../components/HabitOverview'
 import { useToastContext } from '../providers/ToastProvider'
 
 type HabitsPageProps = {
@@ -26,6 +27,7 @@ export const HabitsPage = ({ toast }: HabitsPageProps = {}) => {
         <Typography variant="h4">Habits</Typography>
         <HabitToolbar />
       </Box>
+      <HabitOverview />
       <HabitList />
     </Box>
   )

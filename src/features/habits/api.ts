@@ -1,10 +1,20 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
-import type { Habit, HabitCreateInput, HabitUpdateInput } from '../../types/habit'
+import type {
+  Habit,
+  HabitCreateInput,
+  HabitUpdateInput,
+  HabitStats,
+  HabitsOverview,
+  HabitCompletion,
+} from '../../types/habit'
 import {
   getHabits,
   createHabit as createHabitRequest,
   updateHabit as updateHabitRequest,
   deleteHabit as deleteHabitRequest,
+  getOverview as getOverviewRequest,
+  getHabitStats as getHabitStatsRequest,
+  completeHabit as completeHabitRequest,
 } from '../../services/apis.service'
 import type { AxiosError } from 'axios'
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
@@ -17,7 +27,7 @@ const toFetchError = (error: AxiosError): FetchBaseQueryError => ({
 export const habitsApi = createApi({
   reducerPath: 'habitsApi',
   baseQuery: fakeBaseQuery(),
-  tagTypes: ['Habits'],
+  tagTypes: ['Habits', 'Stats', 'Overview'],
   endpoints: (builder) => ({
     habits: builder.query<Habit[], void>({
       queryFn: async () => {
@@ -40,7 +50,7 @@ export const habitsApi = createApi({
           return { error: toFetchError(error as AxiosError) }
         }
       },
-      invalidatesTags: [{ type: 'Habits', id: 'LIST' }],
+      invalidatesTags: [{ type: 'Habits', id: 'LIST' }, { type: 'Overview', id: 'OVERVIEW' }],
     }),
     updateHabit: builder.mutation<Habit, { id: string; data: HabitUpdateInput }>({
       queryFn: async ({ id, data }) => {
@@ -68,11 +78,62 @@ export const habitsApi = createApi({
       invalidatesTags: (result, error, id) => {
         void result
         void error
-        return [{ type: 'Habits', id }, { type: 'Habits', id: 'LIST' }]
+        return [
+          { type: 'Habits', id },
+          { type: 'Habits', id: 'LIST' },
+          { type: 'Stats', id },
+          { type: 'Overview', id: 'OVERVIEW' },
+        ]
+      },
+    }),
+    overview: builder.query<HabitsOverview, void>({
+      queryFn: async () => {
+        try {
+          return { data: await getOverviewRequest() }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
+      providesTags: [{ type: 'Overview', id: 'OVERVIEW' }],
+    }),
+    habitStats: builder.query<HabitStats, string>({
+      queryFn: async (id) => {
+        try {
+          return { data: await getHabitStatsRequest(id) }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
+      providesTags: (result, error, id) => {
+        void result
+        void error
+        return [{ type: 'Stats', id }]
+      },
+    }),
+    completeHabit: builder.mutation<HabitCompletion, { id: string; note?: string }>({
+      queryFn: async ({ id, note }) => {
+        try {
+          return { data: await completeHabitRequest(id, note) }
+        } catch (error) {
+          return { error: toFetchError(error as AxiosError) }
+        }
+      },
+      invalidatesTags: (result, error, { id }) => {
+        void result
+        void error
+        return [{ type: 'Stats', id }, { type: 'Overview', id: 'OVERVIEW' }]
       },
     }),
   }),
 })
 
-export const { useHabitsQuery, useCreateHabitMutation, useUpdateHabitMutation, useDeleteHabitMutation } = habitsApi
+export const {
+  useHabitsQuery,
+  useCreateHabitMutation,
+  useUpdateHabitMutation,
+  useDeleteHabitMutation,
+  useOverviewQuery,
+  useHabitStatsQuery,
+  useCompleteHabitMutation,
+} = habitsApi
 

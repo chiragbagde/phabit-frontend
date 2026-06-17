@@ -5,9 +5,10 @@ A habit tracking web app built with React, TypeScript, and Material UI. Pairs wi
 ## Features
 
 - Create, edit, and delete habits with frequency (daily/weekly/monthly), time of day, and reminder time
-- Paginated habit list with real-time updates via RTK Query cache invalidation
-- Mark habits as complete with optional notes
-- View completion history per habit
+- Habit list with real-time updates via RTK Query cache invalidation
+- Mark a habit done from its card; the streak and dashboard update instantly
+- Per-habit streaks shown on each card (current "🔥 day streak" and best streak)
+- Dashboard overview strip: total habits, completed today, last 7 days, total completions
 - Toast notifications for all mutations
 - Dark theme via MUI
 
@@ -36,11 +37,11 @@ npm run dev
 
 ```
 src/
-  components/     # HabitCard, HabitList, HabitToolbar, HabitsModal
-  features/       # RTK Query API slice
+  components/     # HabitCard, HabitList, HabitOverview, HabitToolbar, HabitsModal
+  features/       # RTK Query API slice (habits, stats, overview, complete)
   pages/          # HabitsPage, CalendarPage, SettingsPage
   services/       # axios client (apis.service.ts)
-  types/          # Habit, HabitCreateInput, HabitUpdateInput
+  types/          # Habit, HabitStats, HabitsOverview, HabitCompletion, …
 ```
 
 ## Scripts
